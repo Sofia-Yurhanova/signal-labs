@@ -37,7 +37,7 @@ def compute_amplitude_spectrum(re_F, im_F):
 
 
 def plot_periods_group(periods_group, window_title):
-    """3. Побудова графіків Re F(w_k), Im F(w_k) та |F(w_k)|"""
+    """3. Побудова графіків Re F(w_k), Im F(w_k) (власний масштаб) та |F(w_k)|"""
     k_vals = np.arange(0, 25)
     fig, axes = plt.subplots(len(periods_group), 3, figsize=(16, 9.5))
     if fig.canvas.manager is not None:
@@ -60,8 +60,13 @@ def plot_periods_group(periods_group, window_title):
         im_arr = np.array(im_list)
         amp_arr = np.array(amp_list)
 
-        # Масштабування осі Y за гармоніками k >= 1, щоб деталізувати відхилення
+        # Масштаб для Re F та |F| (за гармоніками k >= 1)
         max_dev = np.max(np.abs(re_arr[1:])) * 1.45
+
+        # Окремий збільшений масштаб ТІЛЬКИ для уявної частини Im F
+        max_im = np.max(np.abs(im_arr))
+        if max_im == 0:
+            max_im = 1.0
 
         # 1. Лівий графік: дійсна частина Re F(w_k)
         ax_re = axes[idx, 0]
@@ -83,15 +88,15 @@ def plot_periods_group(periods_group, window_title):
         ax_re.tick_params(labelsize=8)
         ax_re.grid(True)
 
-        # 2. Середній графік: уявна частина Im F(w_k)
+        # 2. Середній графік: уявна частина Im F(w_k) зі збільшеним масштабом
         ax_im = axes[idx, 1]
         ax_im.stem(w_vals, im_arr, linefmt="g-", markerfmt="go", basefmt="k-")
         ax_im.plot(w_vals, im_arr, color="seagreen", linestyle="-", linewidth=1.2, alpha=0.85)
-        ax_im.set_ylim(-max_dev * 0.88, max_dev)
+        ax_im.set_ylim(-max_im * 1.25, max_im * 1.45)
         ax_im.text(
             w_vals[-1] * 0.03,
-            max_dev * 0.80,
-            "Im F(w_k) ≈ 0 (парна функція)",
+            max_im * 1.18,
+            f"Масштаб похибки: max|Im| = {max_im:.2f}",
             fontsize=7.5,
             fontweight="bold",
             color="darkgreen",
